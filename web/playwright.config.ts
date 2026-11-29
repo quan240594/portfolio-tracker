@@ -7,7 +7,7 @@ const LOGOS_PORT = PORT + 1;
 
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: 'pages.spec.ts', // runs against the Pages build via playwright.pages.config.ts
+  testIgnore: ['pages.spec.ts', 'pages-local.spec.ts'], // run against the Pages build via playwright.pages.config.ts
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

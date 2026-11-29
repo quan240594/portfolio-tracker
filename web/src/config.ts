@@ -1,3 +1,5 @@
+import { readLocalFlag } from './local/mode';
+
 function trimTrailingSlashes(value: string): string {
   let end = value.length;
   while (end > 0 && value[end - 1] === '/') end--;
@@ -8,6 +10,12 @@ export const API_BASE_URL: string = trimTrailingSlashes(import.meta.env.VITE_API
 
 export const USE_MOCKS: boolean =
   import.meta.env.VITE_USE_MOCKS === 'true' || import.meta.env.MODE === 'mock';
+
+/**
+ * The demo build running on the user's own data: the SPA keeps its portfolio in this browser (IndexedDB) and a backend that runs in
+ * the page answers its API calls (`src/local`). Chosen at runtime ("Switch to real data" in the demo banner), only ever in the mock/Pages build.
+ */
+export const LOCAL_DATA: boolean = USE_MOCKS && readLocalFlag();
 
 /**
  * Whether company logos are requested from the server (`GET /api/logos/<symbol>`). Off in the demo (mock mode, the GitHub Pages

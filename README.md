@@ -4,7 +4,8 @@ Personal investment-portfolio analytics: holdings, P&L, allocation, value histor
 CSV imports — built as a full-stack, event-driven AWS serverless reference project.
 
 **Live demo:** <https://quan240594.github.io/portfolio-tracker/> — the SPA running entirely in your browser on sample
-data (mocked API, nothing is saved).
+data (mocked API, nothing is saved). **Your own data, no server:** the same page can keep your portfolio in your browser
+("Switch to real data" → "Use my own data on this device"), see [Local data mode](#local-data-mode).
 
 | Area | Stack |
 |---|---|
@@ -96,6 +97,20 @@ aws cognito-idp admin-create-user --user-pool-id "$(terraform -chdir=infra/terra
 ```
 
 First sign-in: temporary password → choose a new password → scan the QR code with an authenticator app → enter the code.
+
+## Local data mode
+
+For a machine where you cannot deploy anything (no cloud account, blocked hosts): open the live page, press **Switch to real data → Use
+my own data on this device**. The page then runs the real API, CSV import and price jobs inside the browser and stores everything in
+IndexedDB; nothing is sent to any server.
+
+1. **Transactions → Import CSV**: a Trading 212 history export (recognised automatically) or the app's own format. Import each file once.
+2. **Settings** (in the green banner): paste a free [Twelve Data](https://twelvedata.com) key for US share prices (optionally Alpha Vantage
+   for profiles, CoinGecko for crypto). Keys stay in this browser. Shares listed outside the US stay valued at cost: their price source
+   (EODHD) cannot be called from a browser.
+3. **Settings → Download backup** now and then: clearing site data deletes the portfolio; the same file restores it, also on another device.
+
+Details and limits: [docs/architecture.md](docs/architecture.md#local-data-mode-your-own-portfolio-in-the-browser).
 
 ## Deployment (GitHub Pages)
 

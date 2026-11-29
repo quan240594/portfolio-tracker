@@ -1397,8 +1397,52 @@ deployed (non-mock) app has no banner. It is not dismissable.
     `<a href rel="noopener">` in the same tab; nothing from the demo is sent along;
   - unset: a `<button>` that opens the repo's `Dialog` with the honest explanation and the steps (deploy, set `REAL_APP_URL`,
     sign in and connect Trading 212 under Brokers; the first sync takes about 8 minutes). The key never goes through the demo.
+    The dialog starts with the option that needs no deployment: "Use my own data on this device" (see "Local data mode").
 - **Configuration:** `.github/workflows/pages.yml` passes the repository *variable* (not a secret) `REAL_APP_URL` as
   `VITE_REAL_APP_URL` to the Pages build; set it to the `web_url` Terraform output and re-run the Pages workflow.
+## Local data mode (your own portfolio in the browser)
+
+The Pages build can run on the owner's own data with **no server, no cloud account and nothing to pay**: the whole backend runs
+inside the page, on the same code as the deployments. It exists for a machine where AWS and `*.workers.dev` cannot be used (a
+managed laptop) and is chosen at runtime, so the public demo stays the default for every visitor.
+
+- **Switch.** "Switch to real data" → "Use my own data on this device" sets `localStorage['pt-local-data'] = '1'`
+  (`web/src/local/mode.ts`) and reloads; `LOCAL_DATA` (`web/src/config.ts`) is `USE_MOCKS && flag`. In `main.tsx`,
+  `LOCAL_DATA` starts `startLocalRuntime()` instead of the MSW worker. If it cannot start, the flag is cleared and the page
+  returns to the demo (it must never stay blank). "Back to the demo" in the settings clears the flag and keeps the data.
+- **Backend in the page** (`web/src/local/`, lazy chunk of about 65 KB gzipped). `createLocalHost` builds `Deps` for the
+  unchanged `createApp` of `services/api` from the platform ports: `PersistentItemStore` (the in-memory reference store, saved
+  as one snapshot to IndexedDB 400 ms after the last write, when a job finishes and on `pagehide`; no IndexedDB = in memory with a warning),
+  `MemoryFileStore` (upload URLs on the page's own origin under `/__local-files/`), `BrowserJobQueue` (jobs run one at a time in
+  the tab, `delayMs` honoured, three attempts) and `QueueEventPublisher`. Jobs: `importUploaded` (`services/ingest`, unchanged)
+  and `refreshPrices`, `enrichTransactions`, `refreshCalendar` (`packages/prices`, unchanged). `installLocalFetch` replaces
+  `window.fetch`: requests to `<origin>/api/*` and to the upload path are answered by the host, every other URL goes to the
+  browser. `authMode: 'demo'` (one user), no Trading 212 sync, no push, no Workers AI.
+- **Prices.** The price jobs call the providers with the browser's own `fetch`. Reachable from a browser (checked 29 Nov 2026
+  with `Origin: https://quan240594.github.io`): Frankfurter (ECB FX, no key), Twelve Data (key in the `Authorization` header,
+  preflight allows it), Alpha Vantage (key in the query), CoinGecko (key header, preflight reflects it), ECB data portal
+  (inflation). **Not reachable:** EODHD (no CORS headers) and Finnhub (its key header is not allowed), so
+  exchange-suffixed symbols (`ASML.AS`, `SMGB.L`) have no price source and stay valued at cost (`priceStale`), and so do crypto
+  symbols without a CoinGecko key. The keys are typed in the settings dialog and live in `localStorage['pt-local-keys']` only
+  (never in the snapshot or a backup).
+- **Data in and out.** CSV import (`/transactions` → Import CSV, the Trading 212 export is recognised in the browser) and the
+  Snowball Holdings import (Assets) work as in the deployed app; the Transactions page exports CSV. Settings → "Download backup"
+  writes every stored item as one JSON file (`portfolio-tracker-local-backup`, version 1); "Restore from backup" replaces the
+  local store with it, which is how the data moves to another device.
+- **Refresh.** On opening, and when the tab becomes visible again, prices are refreshed if the last finished refresh is older
+  than 3 hours; "Refresh prices" does it on demand. A reload drops queued jobs; every step is idempotent and the next refresh
+  starts them again.
+- **Privacy.** Portfolio data is never sent anywhere. The only outbound requests are the price jobs' calls to the providers whose
+  key the owner added, plus the keyless ECB FX calls.
+- **Known limits.** The data lives in this browser profile: clearing site data, a private window or a policy that wipes storage
+  on exit removes it (hence the backup). Before the first price refresh has stored the ECB rates, a portfolio with non-EUR holdings answers
+  `FX_UNAVAILABLE`; the host then queues a refresh itself (at most once a minute). A refresh counts as done only once its data is saved. The `buffer` package supplies the global `Buffer` that `csv-parse` needs.
+- **Same origin as the other Pages sites.** `quan240594.github.io` is one browser origin for every GitHub Pages project of the account: a script
+  of another project served there can read this app's IndexedDB and `localStorage` (the portfolio and the provider keys). Only host code
+  you control on that origin; a custom domain or another account isolates it.
+- **Tests.** `web/src/local/*.test.ts` (host and API round trips with fake providers, persistence, queue, runtime boot, backup),
+  `web/src/components/LocalData.test.tsx` and `Layout.local.test.tsx`.
+
 ## Display conventions
 
 ### Names are never truncated

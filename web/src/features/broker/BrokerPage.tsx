@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { invalidatePortfolioData, usePortfolios } from '../../api/hooks';
 import { ErrorState } from '../../components/ErrorState';
 import { PageHeader } from '../../components/Layout';
 import { CardGrid } from '../layout/CardGrid';
 import { LoadingRegion, Skeleton } from '../../components/Skeleton';
-import { USE_MOCKS } from '../../config';
+import { LOCAL_DATA, USE_MOCKS } from '../../config';
 import { ConnectForm } from './ConnectForm';
 import { StatusCard } from './StatusCard';
 import { useBrokerOverview } from './useBroker';
@@ -34,7 +35,34 @@ function Instructions() {
   );
 }
 
+function LocalBrokerNote() {
+  return (
+    <>
+      <PageHeader title="Trading 212" description="Import your Trading 212 history from a file." />
+      <section className="card space-y-3 p-5 text-sm">
+        <p>
+          Trading 212 does not allow websites to call its API from a browser, so the automatic sync is not available when your data is kept in this browser.
+        </p>
+        <ol className="list-decimal space-y-1 pl-5">
+          <li>In Trading 212 open History, then Export, choose the period and the types (orders, dividends, interest, deposits), and download the CSV files.</li>
+          <li>
+            Open <Link to="/transactions" className="underline">Transactions</Link> and import each file; the Trading 212 format is recognised.
+          </li>
+          <li>
+            Trades and dividends are imported; deposits, interest and card actions are skipped. Instruments the export names ambiguously are listed as not imported: add those
+            on the Transactions page. Import each period once, so no row is booked twice.
+          </li>
+        </ol>
+      </section>
+    </>
+  );
+}
+
 export function BrokerPage() {
+  return LOCAL_DATA ? <LocalBrokerNote /> : <BrokerConnection />;
+}
+
+function BrokerConnection() {
   const qc = useQueryClient();
   const portfolios = usePortfolios();
   const list = portfolios.data?.portfolios;

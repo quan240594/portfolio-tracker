@@ -3,8 +3,9 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useTheme } from '../theme/ThemeProvider';
 import { MainNav } from './MainNav';
 import { DemoBanner } from './DemoBanner';
+import { LocalBanner } from './LocalDataBanner';
 import { useStickyOffset } from './useStickyOffset';
-import { USE_MOCKS } from '../config';
+import { LOCAL_DATA, USE_MOCKS } from '../config';
 import { useEarningsStatus } from '../api/earningsHooks';
 import { AccountMenu } from '../features/auth/AccountMenu';
 import { UsageBanner } from '../features/usage/UsageBanner';
@@ -78,7 +79,7 @@ export function Layout() {
           own `relative z-20` for that case: its backdrop blur makes it a stacking context, so without a z-index of its own the open
           Portfolio menu (z-40 inside it) was painted UNDER positioned cards and charts further down the page. The pinned banner is z-30. */}
       <div ref={stickyRef} className="contents sm:sticky sm:top-0 sm:z-30 sm:block">
-        {USE_MOCKS && <DemoBanner />}
+        {USE_MOCKS && (LOCAL_DATA ? <LocalBanner /> : <DemoBanner />)}
         <header className="relative z-20 border-b border-slate-200 bg-white/85 backdrop-blur dark:border-slate-800 dark:bg-slate-950/85">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
             <NavLink to={withScope('/')} className="flex items-center gap-2 font-semibold tracking-tight">

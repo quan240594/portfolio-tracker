@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { REAL_APP_URL } from '../config';
+import { writeLocalFlag } from '../local/mode';
 import { Dialog } from './Dialog';
 
 const INFRA_README_URL = 'https://github.com/quan240594/portfolio-tracker/blob/main/infra/terraform/README.md';
@@ -9,17 +10,36 @@ const SWITCH_CLASS =
 
 const LINK_CLASS = 'underline hover:text-brand-600 dark:hover:text-brand-400';
 
-function SwitchDialog({ open, onClose }: Readonly<{ open: boolean; onClose: () => void }>) {
+/** Turns the local-data mode on for this browser and restarts the app in it. */
+function startLocalData(): void {
+  writeLocalFlag(true);
+  globalThis.location.reload();
+}
+
+function SwitchDialog({ open, onClose, onUseLocalData }: Readonly<{ open: boolean; onClose: () => void; onUseLocalData: () => void }>) {
   return (
     <Dialog
       open={open}
       onClose={onClose}
       title="Switch to real data"
-      description="This demo runs on sample data in your browser only. Real Trading 212 data lives in your own deployment of this app."
+      description="This demo runs on sample data in your browser only. Use your own data on this device, or deploy your own copy of the app."
     >
       <div className="space-y-4 text-sm">
+        <section aria-labelledby="local-data-option" className="space-y-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-100">
+          <h3 id="local-data-option" className="font-semibold">
+            Quickest: keep your portfolio in this browser
+          </h3>
+          <p>
+            No server and no account. Import your transaction history from a CSV file (the Trading 212 export works), add a free Twelve Data key for share
+            prices, and everything stays on this device. Download a backup file to move it to another device. Your data is never sent anywhere; only price
+            requests go to the providers whose key you add.
+          </p>
+          <button type="button" className="btn-primary" onClick={onUseLocalData}>
+            Use my own data on this device
+          </button>
+        </section>
         <p>
-          The deployed app runs on AWS. You sign in with an authenticator app, then connect a read-only Trading 212 API key under
+          Or use your own deployment. The deployed app runs on AWS. You sign in with an authenticator app, then connect a read-only Trading 212 API key under
           Brokers. The first sync takes about 8 minutes because of Trading 212 rate limits.
         </p>
         <ol className="list-decimal space-y-2 pl-5">
@@ -43,7 +63,7 @@ function SwitchDialog({ open, onClose }: Readonly<{ open: boolean; onClose: () =
 }
 
 /** Always shown in mock mode (e.g. the GitHub Pages demo); intentionally not dismissable. */
-export function DemoBanner({ realAppUrl = REAL_APP_URL }: Readonly<{ realAppUrl?: string }>) {
+export function DemoBanner({ realAppUrl = REAL_APP_URL, onUseLocalData = startLocalData }: Readonly<{ realAppUrl?: string; onUseLocalData?: () => void }>) {
   const [open, setOpen] = useState(false);
   return (
     <aside
@@ -64,7 +84,7 @@ export function DemoBanner({ realAppUrl = REAL_APP_URL }: Readonly<{ realAppUrl?
           </button>
         )}
       </div>
-      {!realAppUrl && <SwitchDialog open={open} onClose={() => setOpen(false)} />}
+      {!realAppUrl && <SwitchDialog open={open} onClose={() => setOpen(false)} onUseLocalData={onUseLocalData} />}
     </aside>
   );
 }
