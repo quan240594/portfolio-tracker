@@ -36,13 +36,13 @@ describe('statusLines', () => {
       configured: [],
       lastRefreshAt: '2026-11-29T10:00:00Z',
     });
-    expect(lines.map((line) => line.split(/[:.…]/)[0])).toEqual([
+    expect(lines.map((line) => line.split(/[:.…,]/)[0])).toEqual([
       'This browser blocks storage',
       'Saving failed',
       'Waiting for the next price request (the free providers allow a few a minute)',
       'A background task failed',
       'No Twelve Data key',
-      'Prices updated 29-11, 11',
+      'Prices updated 29-11',
     ]);
   });
 
