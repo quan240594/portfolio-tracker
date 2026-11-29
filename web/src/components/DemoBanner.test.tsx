@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../test/utils';
+import { LOCAL_FLAG_KEY } from '../local/mode';
 import { DemoBanner } from './DemoBanner';
 
 describe('DemoBanner', () => {
@@ -55,6 +56,30 @@ describe('DemoBanner', () => {
       expect(screen.getByRole('button', { name: 'Switch to real data' })).toHaveFocus();
       await user.keyboard('{Enter}');
       expect(screen.getByRole('dialog', { name: 'Switch to real data' })).toBeInTheDocument();
+    });
+  });
+
+  describe('keeping the portfolio in this browser', () => {
+    it('offers it in the dialog and hands over to the callback', async () => {
+      const user = userEvent.setup();
+      const onUseLocalData = vi.fn();
+      renderWithProviders(<DemoBanner onUseLocalData={onUseLocalData} />);
+      await user.click(screen.getByRole('button', { name: 'Switch to real data' }));
+      const dialog = screen.getByRole('dialog', { name: 'Switch to real data' });
+      expect(dialog).toHaveTextContent('Your data is never sent anywhere');
+      await user.click(within(dialog).getByRole('button', { name: 'Use my own data on this device' }));
+      expect(onUseLocalData).toHaveBeenCalledOnce();
+    });
+
+    it('turns the local-data switch on and reloads by default', async () => {
+      const user = userEvent.setup();
+      const reload = vi.fn();
+      vi.spyOn(globalThis, 'location', 'get').mockReturnValue({ ...globalThis.location, reload } as Location);
+      renderWithProviders(<DemoBanner />);
+      await user.click(screen.getByRole('button', { name: 'Switch to real data' }));
+      await user.click(screen.getByRole('button', { name: 'Use my own data on this device' }));
+      expect(localStorage.getItem(LOCAL_FLAG_KEY)).toBe('1');
+      expect(reload).toHaveBeenCalledOnce();
     });
   });
 

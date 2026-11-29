@@ -461,6 +461,18 @@ importers:
 
   web:
     dependencies:
+      '@portfolio/api':
+        specifier: workspace:*
+        version: link:../services/api
+      '@portfolio/ingest':
+        specifier: workspace:*
+        version: link:../services/ingest
+      '@portfolio/platform':
+        specifier: workspace:*
+        version: link:../packages/platform
+      '@portfolio/prices':
+        specifier: workspace:*
+        version: link:../packages/prices
       '@portfolio/shared':
         specifier: workspace:*
         version: link:../packages/shared
@@ -470,6 +482,9 @@ importers:
       amazon-cognito-identity-js:
         specifier: ^6.3.22
         version: 6.3.22
+      buffer:
+        specifier: ^6.0.3
+        version: 6.0.3
       qrcode:
         specifier: ^1.5.4
         version: 1.5.4
@@ -531,6 +546,9 @@ importers:
       eslint-plugin-react-hooks:
         specifier: ^5.0.0
         version: 5.2.0(eslint@9.39.5(jiti@2.7.0))
+      fake-indexeddb:
+        specifier: ^6.2.8
+        version: 6.2.8
       globals:
         specifier: ^15.12.0
         version: 15.15.0
@@ -2639,6 +2657,10 @@ packages:
   expect-type@1.4.0:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
+
+  fake-indexeddb@6.2.8:
+    resolution: {integrity: sha512-mpVW/HLUqwKXJ6F/s0hMgdK1eQfM4ncTHDioNGHWL0WKV3VcZCoZq1NKgboBbAge07aRCO7L48yziKssL59XEQ==}
+    engines: {node: '>=18'}
 
   fast-base64-decode@1.0.0:
     resolution: {integrity: sha512-qwaScUgUGBYeDNRnbc/KyllVU88Jk1pRHPStuF/lO7B0/RTRLj7U0lkdTAutlBblY08rwZDff6tNU9cjv6j//Q==}
@@ -5855,6 +5877,8 @@ snapshots:
   events@3.3.0: {}
 
   expect-type@1.4.0: {}
+
+  fake-indexeddb@6.2.8: {}
 
   fast-base64-decode@1.0.0: {}
 
